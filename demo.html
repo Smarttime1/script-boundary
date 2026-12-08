@@ -1,0 +1,63 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Script Boundary</title><style>:root{--accent:#ffbd8b}body{background:#0b1628;color:#e6f1ff;font:16px/1.7 system-ui,sans-serif;max-width:1020px;margin:24px auto;padding:0 16px}h1{font-size:clamp(2rem,7vw,4rem);margin:.15rem 0;line-height:1.2}h1,h2{color:var(--accent)}header,section{border:1px solid #293e5c;border-radius:16px;background:#112039;padding:clamp(12px,3vw,24px);margin-bottom:14px}header{background:linear-gradient(130deg,#172b45,#101f37 75%);border-top:3px solid var(--accent)}table{width:100%;background:#10213b;border-collapse:collapse;overflow-wrap:anywhere}th,td{text-align:right;border:1px solid #355173;padding:9px}.wrap{overflow:auto}canvas{display:block;width:100%;height:clamp(215px,40vw,340px);background:#081426;border-radius:10px;touch-action:pan-y}button{font:inherit;background:#142d4b;color:#e6f1ff;border:1px solid #537594;border-radius:8px;padding:4px 10px;min-height:44px;margin:2px}button:focus-visible,canvas:focus-visible{outline:2px solid var(--accent)}ul{padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}li{border:1px solid currentColor;background:#09182c;border-radius:8px;padding:6px;min-width:0;text-align:center}li strong{display:block;font-size:1.25rem}.k0{color:#73bdff}.k1{color:#58dfbf}.k2{color:#ffd88a}.k3{color:#f5849b}@media(max-width:430px){ul{grid-template-columns:repeat(2,1fr)}th,td{padding:5px}}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:9px;margin:8px 0}.metric{border-radius:9px;background:#09182c;border:1px solid #2f5171;padding:10px}.metric strong{display:block;color:var(--accent);overflow-wrap:anywhere}</style></head><body><header><p>SMART TIME · أمن الويب · v1.0.0</p><h1><bdi>Script Boundary</bdi></h1><p>يراجع قيود السكربت في CSP المحفوظة ويساعد فريق الواجهة على تمييز السياسات المفروضة من وضع المراقبة.</p></header><section><h2>تقييد محتوى المتصفح</h2><div class="metrics"><div class="metric"><span>سياسات CSP المطبّقة</span><strong><bdi>1</bdi></strong></div></div></section><section><h2>خريطة الأولوية 3D</h2><p>سياسة المحتوى: 5 ملاحظة في العينة.</p><canvas id="chart" tabindex="0" role="img" aria-label="عدد الملاحظات حسب الشدة، الأرقام موجودة أسفل الرسم" data-values="[1, 0, 4, 0]"></canvas><p>لفّ الرسم بالسحب أو الأسهم.</p><div><button type="button" data-rotate="-.22">لف يسار</button><button type="button" data-rotate=".22">لف يمين</button><button id="reset" type="button">إعادة العرض</button></div><ul aria-label="الأرقام حسب الشدة"><li class="k0">معلومات<strong>1</strong></li><li class="k1">منخفض<strong>0</strong></li><li class="k2">متوسط<strong>4</strong></li><li class="k3">عالٍ<strong>0</strong></li></ul></section><section><h2>وين تراجع أول شي؟</h2><div class="wrap"><table><thead><tr><th>الشدة</th><th>الملاحظة</th><th>التوصية</th></tr></thead><tbody><tr><td>medium</td><td>السياسة 1: توجد مصادر واسعة في قاعدة script-src-elem.</td><td>ضيّق مصادر السكربت إلى ما يحتاجه التطبيق.</td></tr><tr><td>medium</td><td>السياسة 1: قاعدة script-src-elem تسمح للسكربت المضمّن من دون nonce/hash واضح.</td><td></td></tr><tr><td>medium</td><td>السياسة 1: توجد مصادر واسعة في قاعدة script-src-attr.</td><td>ضيّق مصادر السكربت إلى ما يحتاجه التطبيق.</td></tr><tr><td>medium</td><td>السياسة 1: قاعدة script-src-attr تسمح للسكربت المضمّن من دون nonce/hash واضح.</td><td></td></tr><tr><td>info</td><td>السياسة 1: لم تحدد base-uri؛ لا يرث من default-src.</td><td></td></tr></tbody></table></div><p>حدود المراجعة: يفحص ترويسات محفوظة ولا ينفّذ الصفحة أو يراجع سكربتاتها أو يحاكي تقاطع كل سياسات المتصفح.</p></section><section><h2>تحدّي الأداة</h2><p>فريق متجرك قدّم سياسة CSP الجديدة قبل دمج أكثر من مزوّد من الواجهة. اقترح ما يجب تضييقه بناءً على مصادر السكربت والتصاريح المضمّنة.</p><details><summary>التفسير والخطوة الدفاعية</summary><p>مصادر السكربت في العينة واسعة وتسمح بالتضمين دون nonce أو hash ظاهر. هذا يضعف خط دفاع المتصفح؛ لا يعني أن الصفحة تحوي XSS.</p><p>جهّز قائمة بمصادر السكربت المطلوبة وابدأ بإزالة المصادر العامة غير اللازمة من السياسة.</p></details></section><script>
+"use strict";
+(() => {
+  const canvas = document.querySelector("#chart"), g = canvas.getContext("2d");
+  if (!g) return;
+  const counts = JSON.parse(canvas.dataset.values), palette = ["#73bdff","#58dfbf","#ffd88a","#f5849b"];
+  let az = -.48, el = .30, anchor = null;
+  const ref = Math.max(1, ...counts), scale = n => .56 + 3.7 * n / ref;
+  const later = () => window.requestAnimationFrame(draw);
+  function draw() {
+    const W = canvas.clientWidth, H = canvas.clientHeight, dpr = Math.min(window.devicePixelRatio||1, 2);
+    if (!W || !H) return;
+    canvas.width = Math.round(W*dpr); canvas.height = Math.round(H*dpr);
+    g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+    const size = Math.min(W/13.5, H/8.3), c = Math.cos(az), s = Math.sin(az),
+          ce = Math.cos(el), se = Math.sin(el);
+    function proj([x,y,z]) {
+      const a=x*c-z*s, b=x*s+z*c;
+      const v=y*ce-b*se, depth=y*se+b*ce;
+      const factor=18/(18+depth);
+      return {x:W*.50+a*size*factor, y:H*.60-v*size*factor, z:depth};
+    }
+    function line(a,b) {
+      a=proj(a);b=proj(b);g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();
+    }
+    g.lineWidth=1;g.strokeStyle="#29435c";
+    for(let k=-6;k<=6;k+=2) line([k,0,-3],[k,0,3]);
+    for(let k=-3;k<=3;k++) line([-6,0,k],[6,0,k]);
+    const faces = [[0,1,2,3],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0],[4,7,6,5]],
+          detailed = [], labels = [];
+    counts.forEach((v,i) => {
+      const x=(i-1.5)*2.75, lo=x-.8, hi=x+.8, h=scale(v);
+      const points = [[lo,0,-.7],[hi,0,-.7],[hi,0,.7],[lo,0,.7],[lo,h,-.7],[hi,h,-.7],[hi,h,.7],[lo,h,.7]].map(proj);
+      faces.forEach((face,j) => {
+        const pts=face.map(idx=>points[idx]);
+        detailed.push({pts, depth:pts.reduce((n,p)=>n+p.z,0)/4, color:palette[i], bright:[.24,.72,.52,.62,.46,.98][j] * (v ? 1:.36)});
+      });
+      const p=proj([x,h+.28,0]);labels.push({x:p.x,y:p.y,n:v,color:palette[i]});
+    });
+    for(const face of detailed.sort((a,b)=>b.depth-a.depth)) {
+      g.beginPath();face.pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();
+      g.globalAlpha=face.bright;g.fillStyle=face.color;g.fill();g.globalAlpha=.72;
+      g.strokeStyle=face.color;g.stroke();g.globalAlpha=1;
+    }
+    g.font="700 16px system-ui"; g.textAlign="center";
+    for(const lab of labels){g.fillStyle=lab.color;g.fillText(String(lab.n),lab.x,Math.max(19,lab.y));}
+  }
+  function rotate(delta, height=0) {az+=delta;el=Math.min(.70,Math.max(.13,el+height));later();}
+  canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);anchor=[e.clientX,e.clientY];});
+  canvas.addEventListener("pointermove",e=>{if(anchor){rotate((e.clientX-anchor[0])*.012,(e.clientY-anchor[1])*.008);anchor=[e.clientX,e.clientY];}});
+  canvas.addEventListener("pointerup",()=>{anchor=null;});
+  canvas.addEventListener("pointercancel",()=>{anchor=null;});
+  canvas.addEventListener("keydown",e=>{
+    const steps={ArrowLeft:[-.16,0],ArrowRight:[.16,0],ArrowUp:[0,-.06],ArrowDown:[0,.06]};
+    if(steps[e.key]){e.preventDefault();rotate(...steps[e.key]);}
+  });
+  document.querySelectorAll("[data-rotate]").forEach(b=>b.addEventListener("click",()=>rotate(Number(b.dataset.rotate))));
+  document.querySelector("#reset").addEventListener("click",()=>{ az=-.48;el=.30;later();});
+  if("ResizeObserver" in window) new ResizeObserver(later).observe(canvas);
+  else window.addEventListener("resize", later);
+  later();
+})();
+</script></body></html>
